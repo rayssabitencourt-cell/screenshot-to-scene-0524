@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Editorial architecture
+- Public content is stored in Cloud articles, brands, designers and categories; SSR loads it through the public catalog server function and TanStack Query to keep shareable pages readable without sign-in.
+- Admin actions verify the authenticated user's role in every server function, and RLS enforces the same rules; confirmed invite emails receive roles through the protected signup trigger.
+- Generated editorial image keys resolve through asset pointers; uploaded images use storage paths resolved to short-lived signed URLs because public buckets are unavailable.
+- Keep filters in route search parameters and favorites in user-scoped Cloud rows so navigation is shareable and saved reading persists across devices.
+- Use semantic color and font tokens in styles.css; the editorial design uses the SiteShell root layout and reusable cards.

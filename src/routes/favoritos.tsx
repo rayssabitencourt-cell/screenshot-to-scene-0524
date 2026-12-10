@@ -1,0 +1,11 @@
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { useQuery,useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { Bookmark } from 'lucide-react';
+import { useSession } from '@/components/session';
+import { ArticleCard,Loading,Missing,RouteError } from '@/components/editorial-ui';
+import { catalogOptions } from '@/lib/editorial.queries';
+import { getFavorites } from '@/lib/editorial.functions';
+import { meta } from '@/lib/editorial';
+export const Route=createFileRoute('/favoritos')({head:()=>meta('Minhas leituras','Guarde suas leituras favoritas para voltar quando quiser.'),loader:({context})=>context.queryClient.ensureQueryData(catalogOptions()),pendingComponent:Loading,errorComponent:RouteError,notFoundComponent:Missing,component:FavoritesPage});
+function FavoritesPage(){const{user,ready}=useSession();const{data}=useSuspenseQuery(catalogOptions());const read=useServerFn(getFavorites);const favorites=useQuery({queryKey:['favorites',user?.id],queryFn:()=>read(),enabled:!!user});const entries=data.articles.filter(e=>favorites.data?.includes(e.id));return <div className="content-wrap"><div className="page-intro"><span className="eyebrow">SEU ATELIER PARTICULAR</span><h1>Leituras para guardar.</h1><p>As ideias que fazem você querer voltar.</p></div>{!ready||favorites.isPending&&user?<Loading/>:!user?<div className="empty-state"><Bookmark size={28} className="mx-auto mb-5"/><h2>Sua inspiração, sempre por perto.</h2><p>Entre ou crie sua conta para guardar artigos e acessar seus favoritos em qualquer dispositivo.</p><Link to="/auth" className="button-dark">Entrar na minha conta</Link></div>:favorites.isError?<div className="empty-state"><p>Não foi possível carregar seus favoritos.</p><button className="button-outline" onClick={()=>void favorites.refetch()}>Tentar novamente</button></div>:entries.length?<div className="article-grid three-columns">{entries.map(e=><ArticleCard key={e.id} entry={e}/>)}</div>:<div className="empty-state"><h2>Sua coleção começa com uma leitura.</h2><p>Toque no marcador de um artigo para salvá-lo aqui.</p><Link to="/pesquisa" className="button-dark">Explorar o journal</Link></div>}</div>}

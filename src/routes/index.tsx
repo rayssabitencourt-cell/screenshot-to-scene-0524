@@ -1,23 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ArrowRight,ArrowUpRight } from 'lucide-react';
+import { catalogOptions } from '@/lib/editorial.queries';
+import { imageUrl,images,meta } from '@/lib/editorial';
+import { ArticleCard,EntryLink,SectionHeading,Loading,RouteError,Missing } from '@/components/editorial-ui';
+export const Route=createFileRoute('/')({head:()=>meta('Moda, cultura e novas perspectivas','Um olhar autoral sobre tendências, marcas, estilistas, desfiles e a história da moda.'),loader:({context})=>context.queryClient.ensureQueryData(catalogOptions()),pendingComponent:Loading,errorComponent:RouteError,notFoundComponent:Missing,component:Index});
+function Index(){const{data}=useSuspenseQuery(catalogOptions());const cover=data.articles.find(e=>e.slug==='a-elegancia-do-essencial')??data.articles.find(e=>e.featured)??data.articles[0];const latest=data.articles.filter(e=>e.id!==cover?.id).slice(0,4);const trends=data.articles.filter(e=>e.category==='tendencias'&&e.id!==cover?.id).slice(0,3);const shows=data.articles.filter(e=>e.category==='desfiles').slice(0,3);return <div className="home-page"><div className="content-wrap"><div className="issue-line"><span>O ESTILO MUDA. A ESSÊNCIA PERMANECE.</span><span>EDIÇÃO DIGITAL <span className="issue-dot">●</span> DEZEMBRO 2026</span></div>{cover&&<section className="cover-story"><div className="cover-copy"><span className="eyebrow"><span className="tiny-line"/> O NOVO LUXO</span><h1>A elegância<br/>do <em>essencial.</em></h1><p>Menos excessos, mais expressão. Um olhar sobre a beleza que está nos detalhes — e no que permanece.</p><EntryLink entry={cover} className="button-dark">LEIA O EDITORIAL <ArrowUpRight size={17}/></EntryLink><div className="cover-bottom"><span>MODA & COMPORTAMENTO</span><span>01 / JOURNAL</span></div></div><div className="cover-image"><EntryLink entry={cover}><img src={imageUrl(cover.image_url)} alt={cover.image_alt} width={1152} height={1440} fetchPriority="high"/></EntryLink><span className="image-caption">ATELIER EDITORIAL · IMAGEM ILUSTRATIVA</span></div></section>}<section className="latest-section"><SectionHeading eyebrow="NO NOSSO RADAR" title="O que acontece na moda" linkLabel="Todas as leituras"/><div className="article-grid four-columns">{latest.map(e=><ArticleCard key={e.id} entry={e}/>)}</div></section><section className="trends-section"><SectionHeading eyebrow="UM OLHAR À FRENTE" title="O espírito da temporada" toSlug="tendencias" linkLabel="Explore as tendências"/><div className="trend-grid">{trends.map((e,i)=><article className="trend-card" key={e.id}><EntryLink entry={e}><img src={imageUrl(e.image_url)} alt={e.image_alt} width={600} height={750} loading="lazy"/><div className="trend-overlay"><span>0{i+1} — TENDÊNCIAS</span><h3>{e.title}</h3><span className="trend-arrow"><ArrowUpRight size={24}/></span></div></EntryLink></article>)}</div></section><section className="maison-section"><SectionHeading eyebrow="ÍCONES QUE INSPIRAM" title="O universo das maisons" toSlug="marcas" linkLabel="Conheça as marcas"/><div className="brand-wordmarks">{['CHANEL','DIOR','PRADA','SAINT LAURENT','GUCCI','MIU MIU'].map(name=>{const entry=data.brands.find(b=>b.title.toUpperCase()===name);return entry?<EntryLink key={name} entry={entry} table="brands">{name}</EntryLink>:<Link key={name} to="/categoria/$slug" params={{slug:'marcas'}}>{name}</Link>})}</div></section><section className="fashion-perspective"><div className="perspective-image"><img src={images['couture']} alt="Vestido escultural preto em passarela ilustrativa" width={1152} height={1440} loading="lazy"/></div><div className="perspective-copy"><span className="eyebrow">ALÉM DA PASSARELA</span><h2>Moda é arte.<br/><em>É história.<br/>É expressão.</em></h2><p>Conheça os criadores, os movimentos e as ideias que transformaram o jeito de vestir — e de ver o mundo.</p><Link to="/categoria/$slug" params={{slug:'historia-da-moda'}} className="text-link">Descubra a história da moda <ArrowRight size={18}/></Link></div></section><section className="shows-section"><SectionHeading eyebrow="DAS PASSARELAS AO SEU OLHAR" title="O mundo em desfile" toSlug="desfiles"/><div className="article-grid three-columns">{shows.map(e=><ArticleCard key={e.id} entry={e}/>)}</div></section><section className="designers-section"><SectionHeading eyebrow="MENTES CRIATIVAS" title="Quem transforma a moda" toSlug="estilistas"/><div className="designer-list">{data.designers.slice(0,4).map((e,i)=><EntryLink key={e.id} entry={e} table="designers" className="designer-item"><span className="designer-number">0{i+1}</span><div><h3>{e.title}</h3><p>{e.excerpt}</p></div><ArrowUpRight size={22}/></EntryLink>)}</div></section><section className="popular-section"><SectionHeading eyebrow="CONTINUE EXPLORANDO" title="Mais lidos do journal"/><div className="article-grid three-columns">{[...data.articles].sort((a,b)=>(b.views??0)-(a.views??0)).slice(0,3).map(e=><ArticleCard key={e.id} entry={e}/>)}</div></section></div></div>}
